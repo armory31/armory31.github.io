@@ -110,7 +110,6 @@
       --silver-dark: #64748B;
       --white:       #F8FAFC;
       --rule:        rgba(212,175,55,0.18);
-      --glass:       rgba(13,14,20,0.72);
     }
 
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -126,15 +125,60 @@
       color: var(--white);
       overflow-x: hidden;
       line-height: 1.65;
-      /* Malla arquitectónica sutil en todo el fondo */
       background-image:
-        radial-gradient(circle at 15% 10%, rgba(212,175,55,0.07) 0%, transparent 38%),
-        radial-gradient(circle at 85% 45%, rgba(212,175,55,0.05) 0%, transparent 42%),
-        linear-gradient(rgba(212,175,55,0.025) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(212,175,55,0.025) 1px, transparent 1px);
-      background-size: 100% 100%, 100% 100%, 72px 72px, 72px 72px;
-      background-attachment: fixed;
+        linear-gradient(rgba(212,175,55,0.022) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(212,175,55,0.022) 1px, transparent 1px);
+      background-size: 72px 72px;
     }
+
+    /* Barra superior de progreso acelerada por GPU (transform) */
+    .scroll-progress {
+      position: fixed;
+      top: 0; left: 0;
+      height: 2px;
+      width: 100%;
+      background: var(--gold-grad);
+      transform: scaleX(0);
+      transform-origin: left center;
+      will-change: transform;
+      z-index: 9999;
+      pointer-events: none;
+    }
+
+    /* Orbes ambientales ligeros sin filter:blur() para 60fps en móvil */
+    .ambient-stage {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .ambient-orb {
+      position: absolute;
+      border-radius: 50%;
+    }
+    .ambient-orb--1 {
+      width: 680px; height: 680px;
+      top: -220px; left: -180px;
+      background: radial-gradient(circle, rgba(212,175,55,0.11) 0%, rgba(212,175,55,0.03) 42%, transparent 70%);
+    }
+    .ambient-orb--2 {
+      width: 720px; height: 720px;
+      bottom: -160px; right: -200px;
+      background: radial-gradient(circle, rgba(146,106,24,0.12) 0%, rgba(146,106,24,0.03) 42%, transparent 70%);
+    }
+    @media (min-width: 769px) and (prefers-reduced-motion: no-preference) {
+      .ambient-orb {
+        animation: floatOrb 20s ease-in-out infinite alternate;
+      }
+      .ambient-orb--2 { animation-delay: -7s; }
+    }
+    @keyframes floatOrb {
+      0%   { transform: translate3d(0, 0, 0); }
+      100% { transform: translate3d(45px, 32px, 0); }
+    }
+
+    main, footer { position: relative; z-index: 1; }
 
     .skip-link {
       position: absolute; top: -100%; left: 1rem;
@@ -216,9 +260,9 @@
       font-weight: 900; text-transform: uppercase;
       line-height: 1.08; letter-spacing: 0.03em;
     }
-    .t-display--xl { font-size: clamp(2.1rem, 4.6vw, 4.1rem); }
+    .t-display--xl { font-size: clamp(2.1rem, 4.5vw, 4rem); }
     .t-display--lg { font-size: clamp(1.8rem, 3.4vw, 3rem); }
-    .t-display--md { font-size: clamp(1.35rem, 2.2vw, 2rem); }
+    .t-display--md { font-size: clamp(1.3rem, 2.1vw, 1.9rem); }
 
     .gold-text {
       background: var(--gold-grad);
@@ -227,65 +271,86 @@
     }
 
     /* ══════════════════════════════════════════
-       BOTONES
+       BOTONES CON DESTELLO DINÁMICO
     ══════════════════════════════════════════ */
     .btn {
+      position: relative;
+      overflow: hidden;
       display: inline-flex; align-items: center; justify-content: center; gap: 0.65rem;
       padding: 0.95rem 2rem; border-radius: 999px;
       font-family: 'Inter', sans-serif; font-weight: 600;
       font-size: 0.78rem; letter-spacing: 0.13em; text-transform: uppercase;
       text-decoration: none; border: none; white-space: nowrap;
-      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease, background 0.25s ease;
+      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease, background 0.22s ease;
       min-height: 46px;
     }
     .btn-primary {
       background: var(--gold-grad);
       color: #060608;
-      box-shadow: 0 8px 28px rgba(212,175,55,0.28);
+      box-shadow: 0 6px 20px rgba(212,175,55,0.24);
     }
-    .btn-primary:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 12px 34px rgba(212,175,55,0.45);
+    @media (hover: hover) {
+      .btn-primary::after {
+        content: '';
+        position: absolute;
+        top: 0; left: -120%;
+        width: 60%; height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.48), transparent);
+        transform: skewX(-24deg);
+        transition: left 0.65s ease;
+      }
+      .btn-primary:hover::after { left: 160%; }
+      .btn-primary:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 34px rgba(212,175,55,0.45);
+      }
+      .btn-ghost:hover {
+        transform: translateY(-2px);
+        border-color: var(--gold);
+        background: rgba(212,175,55,0.1);
+      }
     }
     .btn-ghost {
-      background: rgba(255,255,255,0.03);
+      background: rgba(13,14,20,0.85);
       color: var(--white);
       border: 1px solid rgba(212,175,55,0.35);
-      backdrop-filter: blur(10px);
     }
-    .btn-ghost:hover {
-      transform: translateY(-2px);
-      border-color: var(--gold);
-      background: rgba(212,175,55,0.08);
-    }
+    .btn:active { transform: scale(0.98); }
     .btn:focus-visible {
       outline: 2px solid var(--gold);
       outline-offset: 3px;
     }
 
     /* ══════════════════════════════════════════
-       FLOATING CAPSULE DOCK (NUEVO HEADER)
+       FLOATING CAPSULE DOCK (HEADER)
     ══════════════════════════════════════════ */
     .dock-wrapper {
-      position: fixed; top: 1.25rem; left: 0; width: 100%;
-      z-index: 250; padding: 0 1.5rem;
+      position: fixed; top: 1rem; left: 0; width: 100%;
+      z-index: 250; padding: 0 1.25rem;
       pointer-events: none;
-      transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.35s ease;
+      will-change: transform, opacity;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
     }
     .dock-wrapper.dock--hidden {
-      transform: translateY(-140%);
+      transform: translate3d(0, -140%, 0);
       opacity: 0;
     }
     .dock-nav {
       pointer-events: auto;
       max-width: 1120px; margin: 0 auto;
       display: flex; align-items: center; justify-content: space-between;
-      padding: 0.55rem 0.65rem 0.55rem 1.25rem;
+      padding: 0.5rem 0.65rem 0.5rem 1.25rem;
       border-radius: 999px;
-      background: rgba(13, 14, 20, 0.82);
-      backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+      background: rgba(13, 14, 20, 0.94);
       border: 1px solid rgba(212,175,55,0.28);
-      box-shadow: 0 16px 40px rgba(0,0,0,0.65), inset 0 1px 0 rgba(255,255,255,0.06);
+      box-shadow: 0 12px 32px rgba(0,0,0,0.65);
+    }
+    @media (min-width: 769px) {
+      .dock-nav {
+        background: rgba(13, 14, 20, 0.82);
+        backdrop-filter: blur(18px);
+        -webkit-backdrop-filter: blur(18px);
+      }
     }
     .logo-link {
       display: inline-flex; align-items: center; gap: 0.75rem;
@@ -294,7 +359,6 @@
     .logo-img {
       width: 30px; height: 30px; border-radius: 8px;
       border: 1px solid rgba(212,175,55,0.45);
-      box-shadow: 0 0 12px rgba(212,175,55,0.25);
     }
     .logo-name {
       font-family: 'Orbitron', sans-serif;
@@ -318,7 +382,7 @@
     }
     .dock-links a:hover, .dock-links a.active {
       color: var(--gold-light);
-      background: rgba(212,175,55,0.12);
+      background: rgba(212,175,55,0.15);
     }
     .dock-cta {
       padding: 0.65rem 1.35rem;
@@ -327,14 +391,27 @@
     }
 
     /* ══════════════════════════════════════════
-       HERO STAGE (ASIMÉTRICO + CONSOLA INTERACTIVA)
+       HERO STAGE ASIMÉTRICO (SOLO PLAYER Y LISTAS)
     ══════════════════════════════════════════ */
     .hero-stage {
       padding: 8.5rem 0 4.5rem;
       position: relative;
       overflow: hidden;
     }
+    .hero-bg-art {
+      position: absolute;
+      top: 0; right: -5%;
+      width: 58%; height: 100%;
+      background: url('diseñoArmory.png') center/cover no-repeat;
+      opacity: 0.12;
+      -webkit-mask-image: radial-gradient(ellipse at 65% 45%, #000 15%, transparent 72%);
+      mask-image: radial-gradient(ellipse at 65% 45%, #000 15%, transparent 72%);
+      pointer-events: none;
+      z-index: 0;
+    }
     .hero-grid {
+      position: relative;
+      z-index: 1;
       display: grid;
       grid-template-columns: 1.15fr 0.85fr;
       gap: 3.5rem;
@@ -350,12 +427,11 @@
     .pulse-dot {
       width: 7px; height: 7px; border-radius: 50%;
       background: var(--gold);
-      box-shadow: 0 0 10px var(--gold);
-      animation: pulseGlow 2s infinite;
+      animation: pulseGlow 2.4s ease-in-out infinite;
     }
     @keyframes pulseGlow {
       0%, 100% { opacity: 1; transform: scale(1); }
-      50% { opacity: 0.45; transform: scale(1.35); }
+      50% { opacity: 0.45; transform: scale(1.25); }
     }
 
     .hero-title {
@@ -395,7 +471,7 @@
       max-width: 540px;
     }
     .hud-cell {
-      background: rgba(13, 14, 20, 0.9);
+      background: rgba(13, 14, 20, 0.94);
       padding: 1rem 1.15rem;
     }
     .hud-val {
@@ -409,15 +485,18 @@
       letter-spacing: 0.04em;
     }
 
-    /* Hardware Device Showcase (Derecha del Hero) */
+    /* Hardware Device Showcase (SOLO PLAYER Y LISTAS) */
     .device-stage {
       position: relative;
       display: flex; flex-direction: column; align-items: center;
     }
+    @media (min-width: 769px) {
+      .device-stage { perspective: 1100px; }
+    }
     .device-glow {
-      position: absolute; inset: 10%;
-      background: radial-gradient(circle, rgba(212,175,55,0.22) 0%, transparent 70%);
-      filter: blur(36px); z-index: 0; pointer-events: none;
+      position: absolute; inset: 5%;
+      background: radial-gradient(circle, rgba(212,175,55,0.18) 0%, transparent 68%);
+      z-index: 0; pointer-events: none;
     }
     .device-chassis {
       position: relative; z-index: 1;
@@ -426,9 +505,8 @@
       border: 1px solid rgba(212,175,55,0.38);
       border-radius: 28px;
       padding: 0.85rem;
-      box-shadow:
-        0 30px 70px rgba(0,0,0,0.85),
-        inset 0 1px 0 rgba(255,255,255,0.12);
+      transition: transform 0.22s ease-out;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.8);
     }
     .device-topbar {
       display: flex; align-items: center; justify-content: space-between;
@@ -453,37 +531,37 @@
       position: absolute; inset: 0;
       width: 100%; height: 100%;
       object-fit: cover;
-      opacity: 0; transform: scale(1.03);
-      transition: opacity 0.45s ease, transform 0.55s ease;
+      opacity: 0; transform: scale(1.02);
+      transition: opacity 0.35s ease, transform 0.4s ease;
     }
     .device-screen img.is-active {
       opacity: 1; transform: scale(1);
     }
     .device-tabs {
-      display: grid; grid-template-columns: repeat(3, 1fr);
-      gap: 0.4rem; margin-top: 0.85rem;
+      display: grid; grid-template-columns: repeat(2, 1fr);
+      gap: 0.5rem; margin-top: 0.85rem;
     }
     .device-tab {
       background: rgba(255,255,255,0.03);
       border: 1px solid rgba(212,175,55,0.18);
       color: var(--silver);
       border-radius: 10px;
-      padding: 0.55rem 0.4rem;
+      padding: 0.6rem 0.5rem;
       font-family: 'Orbitron', sans-serif;
-      font-size: 0.6rem; font-weight: 700;
-      letter-spacing: 0.1em; text-transform: uppercase;
-      transition: all 0.25s ease;
+      font-size: 0.64rem; font-weight: 700;
+      letter-spacing: 0.12em; text-transform: uppercase;
+      transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
       min-height: 44px;
     }
     .device-tab:hover { border-color: rgba(212,175,55,0.5); color: var(--white); }
     .device-tab.active {
-      background: rgba(212,175,55,0.14);
+      background: rgba(212,175,55,0.16);
       border-color: var(--gold);
       color: var(--gold-light);
     }
 
     /* ══════════════════════════════════════════
-       MARQUEE / TICKER DOBLE ARQUITECTÓNICO
+       MARQUEE / TICKER ARQUITECTÓNICO
     ══════════════════════════════════════════ */
     .ribbon-ticker {
       overflow: hidden; white-space: nowrap;
@@ -491,26 +569,31 @@
       background: var(--black-soft);
       border-top: 1px solid var(--rule);
       border-bottom: 1px solid var(--rule);
+      contain: layout style paint;
     }
     .ribbon-track {
       display: inline-block;
+      will-change: transform;
       animation: marqueeRun 32s linear infinite;
       font-family: 'Orbitron', sans-serif;
       font-size: 0.72rem; font-weight: 700;
       letter-spacing: 0.26em; text-transform: uppercase;
       color: var(--gold);
     }
+    .ribbon-ticker.is-paused .ribbon-track {
+      animation-play-state: paused;
+    }
     .ribbon-track span { margin: 0 2.2rem; }
     .ribbon-track span::after { content: '✦'; margin-left: 2.2rem; opacity: 0.4; }
     @keyframes marqueeRun {
-      from { transform: translateX(0); }
-      to   { transform: translateX(-50%); }
+      from { transform: translate3d(0, 0, 0); }
+      to   { transform: translate3d(-50%, 0, 0); }
     }
 
     /* ══════════════════════════════════════════
-       SECCIÓN EXPERIENCIA (DUAL SHOWCASE MODULAR)
+       SECCIÓN EXPERIENCIA INTERACTIVA
     ══════════════════════════════════════════ */
-    .showcase-section {
+    .exp-stage-section {
       padding: 6.5rem 0;
       position: relative;
     }
@@ -520,64 +603,192 @@
     }
     .section-head h2 { color: var(--white); margin-top: 0.75rem; }
 
-    .dual-cards {
+    .exp-console {
       display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 2rem;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 2.5rem;
+      align-items: stretch;
     }
-    .pillar-card {
+
+    .exp-selectors {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+    .exp-module {
       position: relative;
-      background: linear-gradient(180deg, rgba(13,14,20,0.95) 0%, rgba(6,6,8,0.98) 100%);
+      background: linear-gradient(145deg, rgba(13,14,20,0.95), rgba(6,6,8,0.98));
       border: 1px solid var(--rule);
       border-radius: 22px;
-      overflow: hidden;
-      display: flex; flex-direction: column;
-      transition: border-color 0.3s ease, transform 0.3s ease;
-    }
-    .pillar-card:hover {
-      border-color: rgba(212,175,55,0.48);
-      transform: translateY(-4px);
-    }
-    .pillar-media {
-      position: relative;
-      height: 360px;
-      overflow: hidden;
-      border-bottom: 1px solid var(--rule);
-      background: #090a0f;
-    }
-    .pillar-media img {
-      width: 100%; height: 100%;
-      object-fit: cover; object-position: center top;
-      filter: brightness(0.9) contrast(1.06);
-      transition: transform 0.7s ease;
-    }
-    .pillar-card:hover .pillar-media img { transform: scale(1.05); }
-    .pillar-media::after {
-      content: ''; position: absolute; inset: 0;
-      background: linear-gradient(to top, rgba(6,6,8,0.92) 0%, transparent 55%);
-    }
-    .pillar-tag {
-      position: absolute; top: 1.25rem; left: 1.25rem; z-index: 2;
-      padding: 0.4rem 0.9rem; border-radius: 999px;
-      background: rgba(6,6,8,0.82);
-      backdrop-filter: blur(10px);
-      border: 1px solid rgba(212,175,55,0.35);
-    }
-    .pillar-body {
       padding: 2.25rem;
-      display: flex; flex-direction: column; flex: 1;
+      transition: border-color 0.25s ease;
     }
-    .pillar-body h2 {
-      color: var(--white);
+    .exp-module::before {
+      content: '';
+      position: absolute;
+      left: 0; top: 18%; bottom: 18%;
+      width: 3px;
+      border-radius: 99px;
+      background: var(--gold-grad);
+      opacity: 0.25;
+      transition: opacity 0.25s ease, top 0.25s ease, bottom 0.25s ease;
+    }
+    .exp-module:hover,
+    .exp-module.is-selected {
+      border-color: rgba(212,175,55,0.55);
+    }
+    .exp-module.is-selected::before {
+      opacity: 1;
+      top: 12%; bottom: 12%;
+    }
+
+    .exp-module-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
       margin-bottom: 1rem;
     }
-    .pillar-body p {
+    .exp-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      background: rgba(212,175,55,0.09);
+      border: 1px solid rgba(212,175,55,0.26);
+    }
+    .exp-switch-hint {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.6rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--silver-dark);
+      transition: color 0.25s;
+    }
+    .exp-module.is-selected .exp-switch-hint {
+      color: var(--gold-light);
+    }
+
+    .exp-module h2 {
+      color: var(--white);
+      margin-bottom: 0.85rem;
+    }
+    .exp-module p {
       color: var(--silver);
-      font-size: 0.96rem;
+      font-size: 0.95rem;
       line-height: 1.8;
       font-weight: 300;
-      margin-bottom: 2rem;
+      margin-bottom: 1.65rem;
+    }
+    .exp-module-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+    .exp-specs-tags {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .exp-spec-chip {
+      font-size: 0.7rem;
+      color: var(--silver);
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.08);
+      padding: 0.3rem 0.7rem;
+      border-radius: 999px;
+    }
+
+    .exp-viewport {
+      position: relative;
+      background: radial-gradient(circle at 50% 35%, rgba(212,175,55,0.12) 0%, rgba(13,14,20,0.98) 65%, #060608 100%);
+      border: 1px solid rgba(212,175,55,0.34);
+      border-radius: 26px;
+      padding: 2rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      min-height: 540px;
+    }
+    .exp-viewport-hud {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      z-index: 2;
+    }
+    .exp-hud-tag {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.62rem;
+      font-weight: 700;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--gold-light);
+      background: rgba(6,6,8,0.88);
+      border: 1px solid rgba(212,175,55,0.3);
+      padding: 0.4rem 0.85rem;
+      border-radius: 999px;
+    }
+
+    .exp-frame-box {
+      position: relative;
       flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 1.5rem 0;
+    }
+    .exp-shot {
+      position: absolute;
+      max-height: 410px;
+      width: auto;
+      max-width: 100%;
+      border-radius: 22px;
+      border: 1px solid rgba(212,175,55,0.42);
+      box-shadow: 0 18px 45px rgba(0,0,0,0.8);
+      opacity: 0;
+      transform: translate3d(0, 12px, 0) scale(0.97);
+      transition: opacity 0.35s ease, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
+    }
+    .exp-shot.is-active {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+      pointer-events: auto;
+    }
+
+    .exp-viewport-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.65rem;
+      z-index: 2;
+    }
+    .exp-ctrl-btn {
+      background: rgba(6,6,8,0.85);
+      border: 1px solid var(--rule);
+      color: var(--silver);
+      border-radius: 12px;
+      padding: 0.7rem 0.85rem;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 0.64rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+      min-height: 44px;
+    }
+    .exp-ctrl-btn:hover {
+      border-color: rgba(212,175,55,0.5);
+      color: var(--white);
+    }
+    .exp-ctrl-btn.active {
+      background: rgba(212,175,55,0.16);
+      border-color: var(--gold);
+      color: var(--gold-light);
     }
 
     /* ══════════════════════════════════════════
@@ -611,16 +822,21 @@
       padding: 2.25rem;
       overflow: hidden;
       display: flex; flex-direction: column; justify-content: space-between;
-      transition: border-color 0.3s ease;
+      transition: border-color 0.25s ease, transform 0.25s ease;
     }
-    .bento-card::before {
-      content: ''; position: absolute; inset: 0;
-      background: radial-gradient(380px circle at var(--mx) var(--my), rgba(212,175,55,0.12), transparent 65%);
-      opacity: 0; transition: opacity 0.3s ease;
-      pointer-events: none;
+    @media (hover: hover) {
+      .bento-card::before {
+        content: ''; position: absolute; inset: 0;
+        background: radial-gradient(380px circle at var(--mx) var(--my), rgba(212,175,55,0.14), transparent 65%);
+        opacity: 0; transition: opacity 0.3s ease;
+        pointer-events: none;
+      }
+      .bento-card:hover {
+        border-color: rgba(212,175,55,0.52);
+        transform: translateY(-3px);
+      }
+      .bento-card:hover::before { opacity: 1; }
     }
-    .bento-card:hover { border-color: rgba(212,175,55,0.48); }
-    .bento-card:hover::before { opacity: 1; }
 
     .bento-span-7 { grid-column: span 7; }
     .bento-span-5 { grid-column: span 5; }
@@ -671,20 +887,24 @@
       height: 36px; margin-top: 1.5rem;
     }
     .eq-bars span {
-      width: 4px; border-radius: 99px;
+      width: 4px; height: 100%; border-radius: 99px;
       background: var(--gold-grad);
+      transform-origin: bottom;
       animation: eqDance 1.2s ease-in-out infinite alternate;
     }
-    .eq-bars span:nth-child(1) { height: 40%; animation-delay: 0.1s; }
-    .eq-bars span:nth-child(2) { height: 85%; animation-delay: 0.3s; }
-    .eq-bars span:nth-child(3) { height: 60%; animation-delay: 0.5s; }
-    .eq-bars span:nth-child(4) { height: 100%; animation-delay: 0.2s; }
-    .eq-bars span:nth-child(5) { height: 50%; animation-delay: 0.4s; }
-    .eq-bars span:nth-child(6) { height: 90%; animation-delay: 0.15s; }
-    .eq-bars span:nth-child(7) { height: 35%; animation-delay: 0.35s; }
-    .eq-bars span:nth-child(8) { height: 75%; animation-delay: 0.55s; }
+    .eq-bars.is-paused span {
+      animation-play-state: paused;
+    }
+    .eq-bars span:nth-child(1) { animation-delay: 0.1s; }
+    .eq-bars span:nth-child(2) { animation-delay: 0.3s; }
+    .eq-bars span:nth-child(3) { animation-delay: 0.5s; }
+    .eq-bars span:nth-child(4) { animation-delay: 0.2s; }
+    .eq-bars span:nth-child(5) { animation-delay: 0.4s; }
+    .eq-bars span:nth-child(6) { animation-delay: 0.15s; }
+    .eq-bars span:nth-child(7) { animation-delay: 0.35s; }
+    .eq-bars span:nth-child(8) { animation-delay: 0.55s; }
     @keyframes eqDance {
-      0% { transform: scaleY(0.35); opacity: 0.6; }
+      0%   { transform: scaleY(0.3); opacity: 0.6; }
       100% { transform: scaleY(1); opacity: 1; }
     }
 
@@ -701,9 +921,8 @@
       position: relative;
       padding: 4.5rem 2.5rem;
       border-radius: 26px;
-      background: linear-gradient(145deg, rgba(13,14,20,0.92), rgba(6,6,8,0.96));
+      background: linear-gradient(145deg, rgba(13,14,20,0.95), rgba(6,6,8,0.98));
       border: 1px solid rgba(212,175,55,0.3);
-      box-shadow: 0 24px 60px rgba(0,0,0,0.65);
     }
     .manifesto-watermark {
       position: absolute; top: 50%; left: 50%;
@@ -793,9 +1012,11 @@
       padding: 2rem 2.25rem;
       transition: transform 0.25s ease, border-color 0.25s ease;
     }
-    .review-card:hover {
-      transform: translateX(4px);
-      border-color: rgba(212,175,55,0.55);
+    @media (hover: hover) {
+      .review-card:hover {
+        transform: translateX(4px);
+        border-color: rgba(212,175,55,0.55);
+      }
     }
     .review-header-row {
       display: flex; justify-content: space-between; align-items: center;
@@ -826,14 +1047,13 @@
     }
     .vault-card {
       position: relative;
-      background: radial-gradient(circle at 50% 0%, rgba(212,175,55,0.14) 0%, rgba(13,14,20,0.96) 55%, #060608 100%);
+      background: radial-gradient(circle at 50% 0%, rgba(212,175,55,0.12) 0%, rgba(13,14,20,0.98) 55%, #060608 100%);
       border: 1px solid rgba(212,175,55,0.38);
       border-radius: 28px;
       padding: 4.5rem 2.5rem;
       text-align: center;
       overflow: hidden;
     }
-    /* Esquinas HUD */
     .hud-corner {
       position: absolute; width: 22px; height: 22px;
       border-color: var(--gold); border-style: solid;
@@ -873,13 +1093,12 @@
     }
     .download-proof strong { color: var(--white); font-weight: 600; }
 
-    /* Pipeline horizontal de 3 pasos */
     .pipeline-steps {
       display: grid; grid-template-columns: repeat(3, 1fr);
       gap: 1rem; max-width: 860px; margin: 0 auto;
     }
     .pipeline-node {
-      background: rgba(6,6,8,0.75);
+      background: rgba(6,6,8,0.85);
       border: 1px solid var(--rule);
       border-radius: 16px;
       padding: 1.25rem 1.35rem;
@@ -899,7 +1118,7 @@
     }
 
     /* ══════════════════════════════════════════
-       FAQ + SUGERENCIAS (MÓDULOS DE COMUNIDAD)
+       FAQ + SUGERENCIAS
     ══════════════════════════════════════════ */
     .faq-section {
       padding: 6.5rem 0;
@@ -1085,14 +1304,13 @@
     }
 
     /* ══════════════════════════════════════════
-       STICKY MÓVIL
+       STICKY MÓVIL (SIN BACKDROP-FILTER PESADO)
     ══════════════════════════════════════════ */
     .sticky-mobile {
       display: none;
       position: fixed; bottom: 0; left: 0; width: 100%;
       padding: 0.75rem 1.25rem calc(0.75rem + env(safe-area-inset-bottom, 0px));
-      background: rgba(6,6,8,0.95);
-      backdrop-filter: blur(16px);
+      background: rgba(6,6,8,0.97);
       border-top: 1px solid rgba(212,175,55,0.28);
       z-index: 300;
     }
@@ -1103,12 +1321,12 @@
     ══════════════════════════════════════════ */
     .reveal {
       opacity: 0;
-      transform: translateY(22px);
-      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: translate3d(0, 18px, 0);
+      transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .reveal.is-visible {
       opacity: 1;
-      transform: translateY(0);
+      transform: translate3d(0, 0, 0);
     }
 
     /* ══════════════════════════════════════════
@@ -1116,8 +1334,10 @@
     ══════════════════════════════════════════ */
     @media (max-width: 1024px) {
       .hero-grid { grid-template-columns: 1fr; gap: 3rem; }
+      .hero-bg-art { width: 100%; opacity: 0.08; }
       .device-stage { order: 2; }
-      .dual-cards { grid-template-columns: 1fr; }
+      .exp-console { grid-template-columns: 1fr; }
+      .exp-viewport { min-height: 460px; }
       .bento-span-7, .bento-span-5, .bento-span-4 { grid-column: span 6; }
       .bento-span-12 { flex-direction: column; align-items: flex-start; }
       .reviews-split { grid-template-columns: 1fr; }
@@ -1131,8 +1351,14 @@
       .container { padding: 0 1.25rem; }
       .dock-links, .dock-cta { display: none; }
       .dock-nav { justify-content: center; padding: 0.45rem 1rem; }
-      .hero-stage { padding: 6.5rem 0 3.5rem; }
+      .hero-stage { padding: 6.25rem 0 3.25rem; }
       .hero-hud { grid-template-columns: 1fr; }
+      .exp-stage-section, .bento-section, .manifesto-vault,
+      .reviews-section, .vault-section, .faq-section, .suggest-section {
+        padding: 4.5rem 0;
+      }
+      .exp-module { padding: 1.75rem; }
+      .exp-shot { max-height: 340px; }
       .bento-span-7, .bento-span-5, .bento-span-4, .bento-span-12 { grid-column: span 12; }
       .pipeline-steps { grid-template-columns: 1fr; }
       .form-row-2 { grid-template-columns: 1fr; }
@@ -1155,6 +1381,12 @@
 <body id="top">
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-P6DG786J" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 
+<div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+<div class="ambient-stage" aria-hidden="true">
+  <div class="ambient-orb ambient-orb--1"></div>
+  <div class="ambient-orb ambient-orb--2"></div>
+</div>
+
 <a href="#main-content" class="skip-link">Saltar al contenido principal</a>
 
 <!-- Cursor personalizado -->
@@ -1170,7 +1402,7 @@
       <span class="logo-name">ARMORY MUSIC™</span>
     </a>
 
-    <nav class="dock-links" aria-label="Navegación principal">
+    <nav class="dock-links" aria-label="Navegación principal" id="dockLinks">
       <a href="#experiencia">Experiencia</a>
       <a href="#caracteristicas">Tecnología</a>
       <a href="#testimonios">Reseñas</a>
@@ -1186,8 +1418,9 @@
 
 <main id="main-content">
 
-  <!-- ══ HERO STAGE ASIMÉTRICO ══ -->
+  <!-- ══ HERO STAGE ASIMÉTRICO (CONSOLA PLAYER + LISTAS) ══ -->
   <section class="hero-stage" aria-label="Hero principal">
+    <div class="hero-bg-art" aria-hidden="true"></div>
     <div class="container">
       <div class="hero-grid">
         <div>
@@ -1215,7 +1448,7 @@
 
           <div class="hero-hud" role="list" aria-label="Estadísticas clave">
             <div class="hud-cell" role="listitem">
-              <span class="hud-val">+2.400</span>
+              <span class="hud-val" id="heroDownloadsCounter">+2.400</span>
               <span class="hud-lbl">descargas esta semana</span>
             </div>
             <div class="hud-cell" role="listitem">
@@ -1229,10 +1462,10 @@
           </div>
         </div>
 
-        <!-- Consola interactiva del dispositivo -->
-        <div class="device-stage">
+        <!-- Consola interactiva del dispositivo: SOLO PLAYER Y LISTAS -->
+        <div class="device-stage" id="deviceTiltStage">
           <div class="device-glow" aria-hidden="true"></div>
-          <div class="device-chassis">
+          <div class="device-chassis" id="deviceChassis">
             <div class="device-topbar">
               <span>ARMORY OS</span>
               <div class="device-notch" aria-hidden="true"></div>
@@ -1240,18 +1473,15 @@
             </div>
 
             <div class="device-screen">
-              <img src="diseñoArmory.png" alt="Identidad oficial Armory Music 2026" class="is-active" data-preview="0"
+              <img src="capturaApp.jpg" alt="Pantalla principal del reproductor Armory Music en Android" class="is-active" data-preview="0"
                    onerror="this.style.background='#0d0e14';this.removeAttribute('src')" />
-              <img src="capturaApp.jpg" alt="Pantalla principal del reproductor Armory Music en Android" data-preview="1"
-                   onerror="this.style.background='#0d0e14';this.removeAttribute('src')" />
-              <img src="capturaPlaylist.jpg" alt="Vista de playlists personalizadas en Armory Music para Android" data-preview="2"
+              <img src="capturaPlaylist.jpg" alt="Vista de playlists personalizadas en Armory Music para Android" data-preview="1"
                    onerror="this.style.background='#0d0e14';this.removeAttribute('src')" />
             </div>
 
             <div class="device-tabs" role="tablist" aria-label="Vistas previas de la aplicación">
-              <button type="button" class="device-tab active" role="tab" aria-selected="true" data-tab="0">01 · Marca</button>
-              <button type="button" class="device-tab" role="tab" aria-selected="false" data-tab="1">02 · Player</button>
-              <button type="button" class="device-tab" role="tab" aria-selected="false" data-tab="2">03 · Listas</button>
+              <button type="button" class="device-tab active" role="tab" aria-selected="true" data-tab="0">01 · Player</button>
+              <button type="button" class="device-tab" role="tab" aria-selected="false" data-tab="1">02 · Listas</button>
             </div>
           </div>
         </div>
@@ -1260,7 +1490,7 @@
   </section>
 
   <!-- ══ RIBBON TICKER ══ -->
-  <div class="ribbon-ticker" aria-hidden="true">
+  <div class="ribbon-ticker anim-pause-offscreen" aria-hidden="true">
     <div class="ribbon-track">
       <span>ARMORY MUSIC™</span>
       <span>Android APK Oficial</span>
@@ -1275,50 +1505,77 @@
     </div>
   </div>
 
-  <!-- ══ EXPERIENCIA & DISEÑO (TARJETAS ARQUITECTÓNICAS DUALES) ══ -->
-  <section id="experiencia" class="showcase-section" aria-label="Experiencia y Diseño Armory Music">
+  <!-- ══ SECCIÓN EXPERIENCIA INTERACTIVA ══ -->
+  <section id="experiencia" class="exp-stage-section" aria-label="Experiencia y Diseño Armory Music">
     <div class="container">
       <div class="section-head reveal">
         <div>
-          <span class="t-eyebrow">Identidad & Arquitectura</span>
+          <span class="t-eyebrow">Identidad &amp; Arquitectura</span>
           <h2 class="t-display t-display--lg">Acústica Pura &amp; Diseño Noble</h2>
         </div>
       </div>
 
-      <div class="dual-cards">
-        <!-- Tarjeta 1 -->
-        <article class="pillar-card reveal">
-          <div class="pillar-media">
-            <span class="t-eyebrow pillar-tag">Acústica Pura</span>
-            <img src="capturaApp.jpg" alt="Pantalla principal del reproductor Armory Music en Android"
-                 width="900" height="1100" loading="lazy"
-                 onerror="this.style.background='#0d0e14';this.removeAttribute('src')" />
-          </div>
-          <div class="pillar-body">
+      <div class="exp-console reveal">
+        <div class="exp-selectors">
+          <article class="exp-module is-selected" data-exp-trigger="0">
+            <div class="exp-module-top">
+              <div class="exp-pill">
+                <span class="t-eyebrow">Acústica Pura</span>
+              </div>
+              <span class="exp-switch-hint">Vista 01 · Player</span>
+            </div>
             <h2 class="t-display t-display--md">El estándar de música premium que tu Android merece</h2>
             <p>En Armory Music™ diseñamos para audiófilos que exigen lo mejor: música continua, sin interrupciones publicitarias y con un procesamiento sonoro calibrado al milímetro. La identidad sonora alternativa en 2026.</p>
-            <div>
-              <a href="https://armory31.github.io/app-debug.apk" download="ARMORY-v0.9-beta.apk" class="btn btn-ghost">Comenzar Ahora</a>
+            <div class="exp-module-footer">
+              <a href="https://armory31.github.io/app-debug.apk" download="ARMORY-v0.9-beta.apk" class="btn btn-primary">Comenzar Ahora</a>
+              <div class="exp-specs-tags" aria-hidden="true">
+                <span class="exp-spec-chip">Audio HD</span>
+                <span class="exp-spec-chip">0% Anuncios</span>
+              </div>
             </div>
-          </div>
-        </article>
+          </article>
 
-        <!-- Tarjeta 2 -->
-        <article class="pillar-card reveal">
-          <div class="pillar-media">
-            <span class="t-eyebrow pillar-tag">Diseño Noble</span>
+          <article class="exp-module" data-exp-trigger="1">
+            <div class="exp-module-top">
+              <div class="exp-pill">
+                <span class="t-eyebrow">Diseño Noble</span>
+              </div>
+              <span class="exp-switch-hint">Vista 02 · Playlists</span>
+            </div>
+            <h2 class="t-display t-display--md">Interfaz dorada minimalista</h2>
+            <p>La identidad visual de Armory Music™ se construye con los principios del lujo contemporáneo. Disfruta de un entorno oscuro con detalles en oro cepillado y titanio, optimizado para una inmersión sin fatiga.</p>
+            <div class="exp-module-footer">
+              <a href="https://armory31.github.io/app-debug.apk" download="ARMORY-v0.9-beta.apk" class="btn btn-ghost">Ver Capturas</a>
+              <div class="exp-specs-tags" aria-hidden="true">
+                <span class="exp-spec-chip">Oro &amp; Obsidiana</span>
+                <span class="exp-spec-chip">Playlists Ilimitadas</span>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div class="exp-viewport">
+          <div class="exp-viewport-hud">
+            <span class="exp-hud-tag" id="expHudStatus">INTERFAZ REAL · PLAYER</span>
+            <span class="t-eyebrow">ANDROID UI</span>
+          </div>
+
+          <div class="exp-frame-box">
+            <img src="capturaApp.jpg" alt="Pantalla principal del reproductor Armory Music en Android"
+                 class="exp-shot is-active" data-exp-shot="0"
+                 width="900" height="1100" loading="lazy"
+                 onerror="this.style.background='#0d0e14';this.removeAttribute('src')" />
             <img src="capturaPlaylist.jpg" alt="Vista de playlists personalizadas en Armory Music para Android"
+                 class="exp-shot" data-exp-shot="1"
                  width="900" height="1100" loading="lazy"
                  onerror="this.style.background='#0d0e14';this.removeAttribute('src')" />
           </div>
-          <div class="pillar-body">
-            <h2 class="t-display t-display--md">Interfaz dorada minimalista</h2>
-            <p>La identidad visual de Armory Music™ se construye con los principios del lujo contemporáneo. Disfruta de un entorno oscuro con detalles en oro cepillado y titanio, optimizado para una inmersión sin fatiga.</p>
-            <div>
-              <a href="https://armory31.github.io/app-debug.apk" download="ARMORY-v0.9-beta.apk" class="btn btn-ghost">Ver Capturas</a>
-            </div>
+
+          <div class="exp-viewport-controls">
+            <button type="button" class="exp-ctrl-btn active" data-exp-btn="0">01 · Acústica Pura</button>
+            <button type="button" class="exp-ctrl-btn" data-exp-btn="1">02 · Diseño Noble</button>
           </div>
-        </article>
+        </div>
       </div>
     </div>
   </section>
@@ -1349,7 +1606,7 @@
             <h3>Alta Fidelidad</h3>
             <p>Motor de audio de rango dinámico completo con códecs avanzados de baja latencia.</p>
           </div>
-          <div class="eq-bars" aria-hidden="true">
+          <div class="eq-bars anim-pause-offscreen" aria-hidden="true">
             <span></span><span></span><span></span><span></span>
             <span></span><span></span><span></span><span></span>
           </div>
@@ -1726,7 +1983,93 @@
 
 <script>
 /* ══════════════════════════════════════════
-   CURSOR PERSONALIZADO (DESKTOP)
+   SCROLL OPTIMIZADO CON RAF + CACHÉ DE LAYOUT
+══════════════════════════════════════════ */
+(function() {
+  const bar      = document.getElementById('scrollProgress');
+  const dock     = document.getElementById('dockWrapper');
+  const navLinks = document.querySelectorAll('#dockLinks a');
+  const sections = ['experiencia', 'caracteristicas', 'testimonios', 'faq']
+    .map(id => document.getElementById(id))
+    .filter(Boolean);
+
+  let maxScroll = 1;
+  let sectionOffsets = [];
+  let lastY = 0;
+  let ticking = false;
+  let isDesktop = window.innerWidth > 768;
+
+  function measure() {
+    isDesktop = window.innerWidth > 768;
+    maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    sectionOffsets = sections.map(sec => ({
+      id: sec.id,
+      top: sec.offsetTop - 220
+    }));
+  }
+
+  measure();
+  window.addEventListener('resize', measure, { passive: true });
+  window.addEventListener('load', measure, { passive: true });
+
+  function onFrame() {
+    const y = window.scrollY;
+
+    if (bar) {
+      const ratio = Math.min(1, Math.max(0, y / maxScroll));
+      bar.style.transform = `scaleX(${ratio})`;
+    }
+
+    if (dock) {
+      if (y > lastY && y > 140) {
+        dock.classList.add('dock--hidden');
+      } else {
+        dock.classList.remove('dock--hidden');
+      }
+    }
+
+    if (isDesktop && navLinks.length) {
+      let current = '';
+      for (let i = 0; i < sectionOffsets.length; i++) {
+        if (y >= sectionOffsets[i].top) {
+          current = sectionOffsets[i].id;
+        }
+      }
+      navLinks.forEach(a => {
+        a.classList.toggle('active', a.getAttribute('href') === '#' + current);
+      });
+    }
+
+    lastY = y;
+    ticking = false;
+  }
+
+  window.addEventListener('scroll', () => {
+    if (!ticking) {
+      requestAnimationFrame(onFrame);
+      ticking = true;
+    }
+  }, { passive: true });
+})();
+
+/* ══════════════════════════════════════════
+   PAUSAR ANIMACIONES FUERA DE PANTALLA
+══════════════════════════════════════════ */
+(function() {
+  const animItems = document.querySelectorAll('.anim-pause-offscreen');
+  if (!animItems.length) return;
+
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      entry.target.classList.toggle('is-paused', !entry.isIntersecting);
+    });
+  }, { rootMargin: '100px 0px' });
+
+  animItems.forEach(el => obs.observe(el));
+})();
+
+/* ══════════════════════════════════════════
+   CURSOR PERSONALIZADO (SOLO DESKTOP)
 ══════════════════════════════════════════ */
 (function() {
   const dot  = document.getElementById('cursorDot');
@@ -1776,19 +2119,20 @@
   loop();
 
   document.addEventListener('mouseover', e => {
-    const interactive = e.target.closest('a, button, [role="button"], input, textarea, label, select');
+    const interactive = e.target.closest('a, button, [role="button"], input, textarea, label, select, [data-exp-trigger]');
     ring.classList.toggle('cursor-hover', !!interactive);
     dot.classList.toggle('cursor-hover', !!interactive);
   }, { passive: true });
 })();
 
 /* ══════════════════════════════════════════
-   SWITCHER DE PANTALLAS EN HERO
+   HERO: SWITCHER PLAYER / LISTAS + TILT 3D
 ══════════════════════════════════════════ */
 (function() {
-  const tabs = document.querySelectorAll('.device-tab');
-  const imgs = document.querySelectorAll('.device-screen img');
-  if (!tabs.length) return;
+  const tabs    = document.querySelectorAll('.device-tab');
+  const imgs    = document.querySelectorAll('.device-screen img');
+  const stage   = document.getElementById('deviceTiltStage');
+  const chassis = document.getElementById('deviceChassis');
 
   tabs.forEach(tab => {
     tab.addEventListener('click', () => {
@@ -1805,35 +2149,60 @@
       });
     });
   });
+
+  if (stage && chassis && window.matchMedia('(pointer: fine)').matches) {
+    stage.addEventListener('mousemove', e => {
+      const rect = stage.getBoundingClientRect();
+      const x = (e.clientX - rect.left) / rect.width - 0.5;
+      const y = (e.clientY - rect.top) / rect.height - 0.5;
+      chassis.style.transform = `rotateY(${x * 12}deg) rotateX(${-y * 12}deg)`;
+    }, { passive: true });
+
+    stage.addEventListener('mouseleave', () => {
+      chassis.style.transform = 'rotateY(0deg) rotateX(0deg)';
+    });
+  }
 })();
 
 /* ══════════════════════════════════════════
-   SPOTLIGHT DORADO EN TARJETAS BENTO
-══════════════════════════════════════════ */
-document.querySelectorAll('.bento-card').forEach(card => {
-  card.addEventListener('mousemove', e => {
-    const rect = card.getBoundingClientRect();
-    card.style.setProperty('--mx', (e.clientX - rect.left) + 'px');
-    card.style.setProperty('--my', (e.clientY - rect.top) + 'px');
-  }, { passive: true });
-});
-
-/* ══════════════════════════════════════════
-   DOCK FLOTANTE INTELIGENTE
+   EXPERIENCIA INTERACTIVA (ACÚSTICA & DISEÑO)
 ══════════════════════════════════════════ */
 (function() {
-  const dock = document.getElementById('dockWrapper');
-  let lastY = 0;
-  window.addEventListener('scroll', () => {
-    const y = window.scrollY;
-    if (y > lastY && y > 120) {
-      dock.classList.add('dock--hidden');
-    } else {
-      dock.classList.remove('dock--hidden');
-    }
-    lastY = y;
-  }, { passive: true });
+  const triggers = document.querySelectorAll('[data-exp-trigger]');
+  const btns     = document.querySelectorAll('[data-exp-btn]');
+  const shots    = document.querySelectorAll('[data-exp-shot]');
+  const status   = document.getElementById('expHudStatus');
+  const labels   = ['INTERFAZ REAL · PLAYER', 'INTERFAZ REAL · PLAYLISTS'];
+
+  function setActiveExp(idx) {
+    triggers.forEach(el => el.classList.toggle('is-selected', el.dataset.expTrigger === idx));
+    btns.forEach(btn => btn.classList.toggle('active', btn.dataset.expBtn === idx));
+    shots.forEach(img => img.classList.toggle('is-active', img.dataset.expShot === idx));
+    if (status) status.textContent = labels[Number(idx)] || labels[0];
+  }
+
+  triggers.forEach(el => {
+    el.addEventListener('mouseenter', () => setActiveExp(el.dataset.expTrigger));
+    el.addEventListener('click', () => setActiveExp(el.dataset.expTrigger));
+  });
+
+  btns.forEach(btn => {
+    btn.addEventListener('click', () => setActiveExp(btn.dataset.expBtn));
+  });
 })();
+
+/* ══════════════════════════════════════════
+   SPOTLIGHT DORADO EN TARJETAS BENTO (SOLO DESKTOP)
+══════════════════════════════════════════ */
+if (window.matchMedia('(hover: hover)').matches) {
+  document.querySelectorAll('.bento-card').forEach(card => {
+    card.addEventListener('mousemove', e => {
+      const rect = card.getBoundingClientRect();
+      card.style.setProperty('--mx', (e.clientX - rect.left) + 'px');
+      card.style.setProperty('--my', (e.clientY - rect.top) + 'px');
+    }, { passive: true });
+  });
+}
 
 /* ══════════════════════════════════════════
    FAQ ACCORDION
@@ -1867,11 +2236,11 @@ document.querySelectorAll('.faq-btn').forEach(btn => {
         const ratingEl = document.getElementById('ratingNum');
         if (ratingEl && !ratingEl.dataset.counted) {
           ratingEl.dataset.counted = '1';
-          animateRating(ratingEl, 0, 4.9, 1200);
+          animateRating(ratingEl, 0, 4.9, 1000);
         }
       }
     });
-  }, { threshold: 0.12 });
+  }, { threshold: 0.08 });
 
   document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
 })();
