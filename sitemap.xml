@@ -1,32 +1,21 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  
-  <!-- Página Principal -->
   <url>
     <loc>https://armory31.github.io/</loc>
-    <lastmod>2026-11-07</lastmod>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
   </url>
-
-  <!-- Landing 1 -->
   <url>
-    <loc>https://armory31.github.io/musica-sin-anuncios-android/</loc>
-    <lastmod>2026-11-07</lastmod>
+    <loc>https://armory31.github.io/donaciones/</loc>
+    <lastmod>2026-12-09</lastmod>
     <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
   </url>
-
-  <!-- Landing 2 -->
   <url>
-    <loc>https://armory31.github.io/armory-vs-spotify/</loc>
-    <lastmod>2026-11-07</lastmod>
-    <changefreq>monthly</changefreq>
+    <loc>https://armory31.github.io/armory-privacidad/</loc>
+    <lastmod>2026-12-09</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.5</priority>
   </url>
-
-  <!-- Landing 3 -->
-  <url>
-    <loc>https://armory31.github.io/descargar-apk-musica-android/</loc>
-    <lastmod>2026-11-07</lastmod>
-    <changefreq>monthly</changefreq>
-  </url>
-
 </urlset>
