@@ -1,0 +1,21 @@
+# Armory
+
+> Armory es una armería de aplicaciones independientes. Cada rama tiene su propia identidad, licencia y página. La primera rama activa es Armory Music, un reproductor de música para Android sin anuncios.
+
+## Páginas
+
+- Inicio (Armory): https://armory31.github.io/
+- Armory Music: https://armory31.github.io/music/
+
+## Armory Music
+
+- Reproductor de música en streaming para Android, sin anuncios.
+- Versión actual: 0.9 beta.
+- Plataforma: Android (APK).
+- Precio: gratuito.
+- Estética propia en negro y oro.
+- Descarga: https://armory31.github.io/app-debug.apk
+
+## Contacto y redes
+
+- Instagram: https://www.instagram.com/armory_31/
