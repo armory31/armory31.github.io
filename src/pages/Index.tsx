@@ -115,7 +115,7 @@ const Index = () => {
                 className="font-display text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-black leading-[1.05] mb-6"
               >
                 Reproductor de Música <br />
-                <span className="text-gradient-fire">Online Sin Anuncios</span>
+                <span className="text-gradient-cosmic">Online Sin Anuncios</span>
               </h1>
               <p className="text-base sm:text-lg text-muted-foreground mb-8 max-w-xl mx-auto md:mx-0">
                 ARMORY es el reproductor de música online sin anuncios para Android: streaming de alta calidad,
@@ -163,7 +163,7 @@ const Index = () => {
               className="relative animate-float-up max-w-sm sm:max-w-md mx-auto md:max-w-none w-full"
               style={{ animationDelay: "0.2s" }}
             >
-              <div className="absolute -inset-4 bg-gradient-fire opacity-30 blur-3xl rounded-full" aria-hidden="true" />
+              <div className="absolute -inset-4 bg-cosmic-glow opacity-60 blur-3xl rounded-full" aria-hidden="true" />
               <img
                 src={heroImg}
                 alt="Interfaz del reproductor de música online ARMORY funcionando en un smartphone Android con diseño dorado y negro"
