@@ -29,9 +29,6 @@ jobs:
       - name: Build
         run: bun run build
 
-      - name: Copy Armory Music static site
-        run: cp -R music dist/music
-
       - name: Copy root favicon to stable URL
         run: cp favicon.png dist/favicon.png
 
