@@ -85,7 +85,7 @@
 }
 
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth;scroll-padding-top:92px}
+html{scroll-behavior:smooth;scroll-padding-top:92px;-webkit-tap-highlight-color:transparent}
 body{
   background:var(--void);
   color:var(--ink);
@@ -109,10 +109,12 @@ img{max-width:100%;height:auto}
     radial-gradient(ellipse 68% 48% at 8% 78%, rgba(78,24,132,.36), transparent 60%),
     radial-gradient(ellipse 50% 35% at 55% 96%, rgba(18,58,118,.26), transparent 64%),
     linear-gradient(180deg, #020109 0%, #010105 42%, #02020a 100%);
+  transform:translateZ(0);
 }
 #starfield{
   position:fixed;inset:0;z-index:-1;pointer-events:none;
   opacity:.95;
+  transform:translateZ(0);
 }
 .nebula{
   position:absolute;border-radius:50%;
@@ -220,7 +222,8 @@ header{position:sticky;top:0;z-index:50;padding:calc(env(safe-area-inset-top,0px
     display:none;position:absolute;top:calc(100% + .45rem);left:1rem;right:1rem;
     flex-direction:column;align-items:flex-start;gap:.85rem;
     padding:1.2rem;border-radius:var(--radius);
-    background:rgba(4,6,18,.94);backdrop-filter:blur(28px);
+    background:rgba(4,6,18,.95);backdrop-filter:blur(12px);
+    -webkit-backdrop-filter:blur(12px);
     border:1px solid rgba(166,108,255,.3);
   }
   .nav-main.open{display:flex}
@@ -238,6 +241,7 @@ header{position:sticky;top:0;z-index:50;padding:calc(env(safe-area-inset-top,0px
   background:rgba(166,108,255,.14);
   border:1px solid rgba(166,108,255,.4);
   backdrop-filter:blur(16px);
+  -webkit-backdrop-filter:blur(16px);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.18), 0 0 24px -10px rgba(166,108,255,.6);
   color:var(--ink);margin-bottom:1.4rem;
 }
@@ -261,6 +265,7 @@ h1 em{
   padding:.84rem 1.4rem;border-radius:999px;font-weight:700;font-size:.92rem;
   border:1px solid rgba(255,255,255,.16);
   backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
   transition:transform .16s ease,background .22s ease,border-color .22s ease,color .22s ease,box-shadow .22s ease;
 }
 .btn:active{transform:translateY(1px)}
@@ -496,10 +501,31 @@ footer{border-top:1px solid var(--line);padding:2.5rem 0 2.2rem}
 .mobile-dock{
   display:none;
 }
+
+/* === OPTIMIZACIÓN DE RENDIMIENTO EN MÓVIL === */
 @media(max-width:760px){
   body{
     padding-bottom:calc(88px + env(safe-area-inset-bottom,0px));
   }
+  /* Desactivar grano y animaciones pesadas de fondo en móvil */
+  .cosmos-grain{display:none}
+  .nebula{
+    filter:blur(55px);
+    animation:none!important;
+    will-change:auto;
+  }
+  /* Reducir coste de GPU de backdrop-filter manteniendo efecto cristal */
+  .glass,.feature,.tab,.spec,.btn,.pill,.tag{
+    backdrop-filter:blur(10px) saturate(140%);
+    -webkit-backdrop-filter:blur(10px) saturate(140%);
+  }
+  .bar{
+    background:rgba(4,6,18,.82);
+    backdrop-filter:blur(14px) saturate(150%);
+    -webkit-backdrop-filter:blur(14px) saturate(150%);
+  }
+  .glass::before,.feature::before{display:none}
+
   .cta .btn.line,
   .cta .btn.gold{
     display:none;
@@ -518,11 +544,12 @@ footer{border-top:1px solid var(--line);padding:2.5rem 0 2.2rem}
     gap:.55rem;
     padding:.5rem;
     border-radius:999px;
-    background:rgba(4,6,18,.76);
-    backdrop-filter:blur(28px) saturate(200%);
-    -webkit-backdrop-filter:blur(28px) saturate(200%);
+    background:rgba(4,6,18,.88);
+    backdrop-filter:blur(14px) saturate(160%);
+    -webkit-backdrop-filter:blur(14px) saturate(160%);
     border:1px solid rgba(166,108,255,.32);
     box-shadow:inset 0 1px 0 rgba(255,255,255,.16), 0 16px 38px -10px rgba(0,0,0,.92);
+    transform:translateZ(0);
   }
   .mobile-dock a{
     display:flex;
@@ -817,27 +844,31 @@ tabs.forEach((tab, idx) => {
   });
 });
 
-/* Reflejo especular Liquid Glass reactivo al ratón */
-document.querySelectorAll('.glass, .feature').forEach(el => {
-  el.addEventListener('pointermove', e => {
-    const r = el.getBoundingClientRect();
-    el.style.setProperty('--mx', `${e.clientX - r.left}px`);
-    el.style.setProperty('--my', `${e.clientY - r.top}px`);
-  }, { passive: true });
-});
+/* Reflejo especular Liquid Glass solo en escritorio (con puntero fino) */
+if (window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+  document.querySelectorAll('.glass, .feature').forEach(el => {
+    el.addEventListener('pointermove', e => {
+      const r = el.getBoundingClientRect();
+      el.style.setProperty('--mx', `${e.clientX - r.left}px`);
+      el.style.setProperty('--my', `${e.clientY - r.top}px`);
+    }, { passive: true });
+  });
+}
 
-/* Campo estelar en 3 capas de profundidad con tintes corporativos */
+/* Campo estelar optimizado: ligero en móvil y completo en escritorio */
 (function initStarfield() {
   const canvas = document.getElementById('starfield');
   if (!canvas) return;
-  const ctx = canvas.getContext('2d');
+  const ctx = canvas.getContext('2d', { alpha: true });
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let w = 0, h = 0, stars = [], scrollY = window.scrollY;
+  const isMobile = window.innerWidth <= 760 || window.matchMedia('(pointer: coarse)').matches;
+  let w = 0, h = 0, lastW = 0, stars = [], scrollY = window.scrollY;
 
   function build() {
     w = canvas.width = window.innerWidth;
     h = canvas.height = window.innerHeight;
-    const count = Math.min(280, Math.floor((w * h) / 5400));
+    lastW = w;
+    const count = isMobile ? 85 : Math.min(280, Math.floor((w * h) / 5400));
     const tints = ['255,255,255', '185,220,255', '196,156,255', '255,224,150'];
     stars = Array.from({ length: count }, () => {
       const layer = Math.random();
@@ -846,11 +877,11 @@ document.querySelectorAll('.glass, .feature').forEach(el => {
       return {
         x: Math.random() * w,
         y: Math.random() * h,
-        r: isNear ? Math.random() * 1.6 + 1.2 : isMid ? Math.random() * 0.9 + 0.55 : Math.random() * 0.45 + 0.25,
+        r: isNear ? Math.random() * 1.5 + 1.1 : isMid ? Math.random() * 0.9 + 0.5 : Math.random() * 0.45 + 0.25,
         a: isNear ? Math.random() * 0.5 + 0.45 : isMid ? Math.random() * 0.45 + 0.25 : Math.random() * 0.35 + 0.12,
         phase: Math.random() * Math.PI * 2,
-        speed: Math.random() * 0.011 + 0.003,
-        depth: isNear ? 0.22 : isMid ? 0.1 : 0.035,
+        speed: Math.random() * 0.008 + 0.003,
+        depth: isMobile ? 0 : (isNear ? 0.22 : isMid ? 0.1 : 0.035),
         color: isNear ? tints[Math.floor(Math.random() * tints.length)] : (Math.random() < 0.7 ? '220,228,255' : '196,156,255')
       };
     });
@@ -860,12 +891,12 @@ document.querySelectorAll('.glass, .feature').forEach(el => {
     ctx.clearRect(0, 0, w, h);
     for (let i = 0; i < stars.length; i++) {
       const s = stars[i];
-      const py = (s.y - scrollY * s.depth) % h;
+      const py = s.depth ? (s.y - scrollY * s.depth) % h : s.y;
       const y = py < 0 ? py + h : py;
-      const twinkle = reduced ? 1 : 0.62 + 0.38 * Math.sin(t * s.speed + s.phase);
+      const twinkle = (reduced || isMobile) ? 1 : 0.62 + 0.38 * Math.sin(t * s.speed + s.phase);
       const alpha = s.a * twinkle;
 
-      if (s.r > 1.25) {
+      if (!isMobile && s.r > 1.25) {
         const g = ctx.createRadialGradient(s.x, y, 0, s.x, y, s.r * 4.5);
         g.addColorStop(0, `rgba(${s.color},${(alpha * 0.52).toFixed(3)})`);
         g.addColorStop(1, `rgba(${s.color},0)`);
@@ -880,14 +911,26 @@ document.querySelectorAll('.glass, .feature').forEach(el => {
       ctx.fillStyle = `rgba(${s.color},${alpha.toFixed(3)})`;
       ctx.fill();
     }
-    if (!reduced) requestAnimationFrame(draw);
+    if (!reduced && !isMobile) requestAnimationFrame(draw);
   }
 
-  window.addEventListener('resize', () => { build(); if (reduced) draw(0); }, { passive: true });
-  window.addEventListener('scroll', () => { scrollY = window.scrollY; if (reduced) draw(0); }, { passive: true });
+  window.addEventListener('resize', () => {
+    // En móvil evita reconstruir cuando solo cambia la altura por la barra del navegador
+    if (isMobile && window.innerWidth === lastW) return;
+    build();
+    draw(0);
+  }, { passive: true });
+
+  if (!isMobile) {
+    window.addEventListener('scroll', () => { scrollY = window.scrollY; if (reduced) draw(0); }, { passive: true });
+  }
 
   build();
-  requestAnimationFrame(draw);
+  if (isMobile || reduced) {
+    draw(0);
+  } else {
+    requestAnimationFrame(draw);
+  }
 })();
 </script>
 </body>
