@@ -11,7 +11,6 @@ Sitio principal del ecosistema Armory: una colección de aplicaciones independie
 GitHub Pages publica este repositorio desde la rama `main`.
 
 - `index.html`: página principal del ecosistema.
-- `privacidad.html`: política de privacidad.
 - `armory-emblem.png`: emblema y favicon del sitio principal.
 - `robots.txt` y `sitemap.xml`: archivos para buscadores.
 
